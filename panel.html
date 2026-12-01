@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel — LCD</title>
+  <!--
+    One LCD panel on its own: only the content that goes on the glass, at its native size (295 px per pu × 280 px),
+    scaled up to fit the window. Opened from the eye on a panel card in Display › Panel view (panel.html#<id>).
+    On the SMC the same link opens /api/lcd/content/<id>/preview.html.
+  -->
+  <link href="css/smc-v2.css" rel="stylesheet">
+  <link href="css/inter.css" rel="stylesheet">
+  <link href="css/prototype.css" rel="stylesheet">
+  <style>
+    html, body { height: 100%; }
+    body { display: grid; place-items: center; grid-template-columns: 1fr; grid-template-rows: 1fr; min-height: 100vh;
+           margin: 0; background: #000; overflow: hidden; }
+    html.light body { background: var(--g100); }
+    #stage { position: relative; }
+    #stage > .lcdc { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+    .missing { color: var(--g500); font: 400 14px var(--font); }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+
+<script src="js/data.js"></script>
+<script src="js/temps.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/lcd.js"></script>
+<script>
+(function () {
+  try { if (localStorage.getItem("smc_ui_theme") === "light") document.documentElement.classList.add("light"); } catch (e) {}
+  const stage = document.getElementById("stage");
+
+  function show() {
+    const id = decodeURIComponent((location.hash || "").slice(1));
+    const panel = DATA.panels.find(p => p.id === id);
+    if (!panel) { stage.innerHTML = `<p class="missing">No panel called “${id || "?"}”.</p>`; stage.style.width = stage.style.height = "auto"; return; }
+    document.title = `${panel.id} — LCD panel`;
+    stage.innerHTML = LCD.surface(panel);
+    fit();
+  }
+
+  // Native size, scaled to fit the window with a margin; never smaller than 1:1 unless the window is.
+  function fit() {
+    const inner = stage.firstElementChild; if (!inner || !inner.classList.contains("lcdc")) return;
+    const w = inner.offsetWidth, h = inner.offsetHeight;
+    const k = Math.max(0.25, Math.min((innerWidth - 48) / w, (innerHeight - 48) / h, 4));
+    inner.style.transform = `scale(${k})`;
+    stage.style.width = w * k + "px"; stage.style.height = h * k + "px";
+  }
+
+  addEventListener("hashchange", show);
+  addEventListener("resize", fit);
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(show);
+})();
+</script>
+</body>
+</html>

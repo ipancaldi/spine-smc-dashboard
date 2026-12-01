@@ -1,0 +1,154 @@
+/* Prototype-only styles. Everything else comes from css/smc-v2.css, the production sheet.
+   The .lc-* rules stand in for the LCD documents (banner.html, panel-*.html) that the SMC renders to PNG. */
+
+/* Chrome the server does not need */
+.proto-badge {
+  margin: 0 12px; padding: 8px 12px; border: 1px dashed var(--hair); border-radius: var(--radius);
+  font-size: 11px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--t-ghost);
+}
+.toast {
+  position: fixed; left: 50%; bottom: 24px; z-index: 200; transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+  padding: 10px 16px; border-radius: var(--radius); background: var(--g800); color: var(--g100);
+  border: 1px solid var(--g700); font-size: 13px; font-weight: 500;
+  transition: opacity .18s ease, transform .18s ease;
+}
+html.light .toast { background: var(--g900); border-color: var(--g900); color: var(--b-white); }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.scrim { position: fixed; }
+.ui-stat.live .hero { color: var(--live); }
+.ui-hold.off { opacity: 1; }
+#page-login .card, #page-signup .card { flex: 0 1 420px; }
+.tr.more { text-decoration: none; }
+.card-wide .ui-table:not(.card-body .ui-table) { border-top: 1px solid var(--hair); }
+
+/* ── LCD surfaces ─────────────────────────────────────────────────────────── */
+.lcdc {
+  --lc-bg: var(--b-black); --lc-1: var(--g100); --lc-2: var(--g300); --lc-3: var(--g400); --lc-4: var(--g600);
+  --lc-line: var(--g800); --lc-fill: var(--g800); --lc-fault: var(--b-orange); --lc-warn: var(--b-yellow); --lc-ok: var(--b-green);
+  position: relative; overflow: hidden; background: var(--lc-bg); color: var(--lc-1);
+  font-family: var(--font); line-height: 1.3; text-align: left;
+}
+html.light .lcdc {
+  --lc-bg: var(--g25); --lc-1: var(--g900); --lc-2: var(--g700); --lc-3: var(--g500); --lc-4: var(--g400);
+  --lc-line: var(--g200); --lc-fill: var(--g100); --lc-fault: var(--g900); --lc-warn: var(--g900);
+}
+.lplate[data-fit] .lcdc { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+html.light .lplate:not(.nofile) { background: var(--g25); box-shadow: inset 0 0 0 1px var(--g200); }
+
+.lc-pad { height: 100%; padding: 24px; display: flex; flex-direction: column; }
+.lc-h { font-size: 30px; font-weight: 400; letter-spacing: -0.02em; margin-bottom: 12px; }
+.lc-kv { display: grid; grid-template-columns: 72px 1fr; row-gap: 2px; font-size: 17px; }
+.lc-kv dt { color: var(--lc-3); } .lc-kv dd { color: var(--lc-1); } .lc-kv dd.na { color: var(--lc-4); }
+.lc-actions { display: flex; gap: 8px; margin-top: 16px; }
+.lc-actions span { height: 52px; min-width: 52px; border-radius: 26px; display: grid; place-items: center; background: var(--lc-fill); color: var(--lc-2); }
+.lc-actions span.pw { min-width: 100px; color: var(--lc-ok); }
+html.light .lc-actions span { background: var(--b-white); box-shadow: inset 0 0 0 1px var(--g200); }
+html.light .lc-actions span.pw { background: color-mix(in srgb, var(--b-green) 25%, var(--b-white)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--b-green) 70%, var(--g400)); color: var(--g900); }
+.lc-status { margin-top: auto; display: flex; gap: 16px; font-size: 16px; color: var(--lc-3); }
+.lc-status span { display: flex; align-items: center; gap: 8px; }
+.lc-status .bad { color: var(--lc-fault); }
+.d { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.d.err { background: var(--b-orange); } .d.off { box-shadow: inset 0 0 0 1.5px var(--lc-4); }
+
+.lc-list { height: 100%; display: flex; flex-direction: column; }
+.lc-hd { padding: 12px 24px; font-size: 18px; color: var(--lc-3); border-bottom: 1px solid var(--lc-line); }
+.lc-row { display: flex; align-items: center; height: 50px; padding: 0 24px; border-bottom: 1px solid var(--lc-line); font-size: 20px; }
+.lc-k { flex: 1; } .lc-v { width: 64px; color: var(--lc-2); } .lc-chev { color: var(--lc-4); }
+.lc-row.fault { color: var(--lc-fault); }
+.lc-row.fault::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--b-orange); margin-right: 12px; }
+html.light .lc-row.fault { background: color-mix(in srgb, var(--b-orange) 10%, var(--b-white)); }
+.lc-more { padding: 12px 24px; text-align: right; font-size: 18px; color: var(--lc-4); }
+.lc-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; padding: 12px 24px 16px; font-size: 16px; color: var(--lc-3); }
+.lc-pager { display: flex; gap: 6px; }
+.lc-pager i { width: 12px; height: 12px; border-radius: 6px; background: var(--lc-fill); }
+.lc-pager i.on { background: var(--lc-1); } .lc-pager i.bar { width: 40px; }
+
+.lc-lbl { font-size: 16px; color: var(--lc-3); }
+.lc-hero { font-size: 64px; font-weight: 300; letter-spacing: -0.03em; line-height: 1.1; margin: 4px 0 16px; }
+.lc-hero small { font-size: 18px; font-weight: 500; color: var(--lc-3); margin-left: 6px; letter-spacing: 0; }
+.lc-hero.bad { color: var(--lc-fault); }
+.lc-sub { font-size: 15px; color: var(--lc-3); }
+.lc-bars { display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
+.lc-bars div { display: grid; grid-template-columns: 56px 1fr 56px; gap: 10px; align-items: center; }
+.lc-bars span { color: var(--lc-3); } .lc-bars em { font-style: normal; text-align: right; color: var(--lc-2); }
+.lc-bars em.bad { color: var(--lc-fault); }
+.lc-bars .t { height: 6px; border-radius: 3px; background: var(--lc-fill); position: relative; overflow: hidden; }
+.lc-bars .t b { position: absolute; inset: 0 auto 0 0; background: var(--lc-2); border-radius: 3px; }
+.lc-two { flex-direction: row; gap: 20px; }
+.lc-two > div:first-child { flex: 0 0 168px; }
+.lc-two .lc-grid { gap: 10px; }
+.lc-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: center; }
+
+/* Live strip: rail + scrolled window, 1424 × 280 like the glass */
+.glass { background: var(--b-black); }
+html.light .glass { background: var(--g25); }
+.lc-strip { display: flex; }
+.lc-rail { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; border-right: 1px solid var(--lc-line); }
+.lc-rail span { width: 40px; height: 40px; border-radius: 4px; display: grid; place-items: center; }
+.lc-rail span i { width: 16px; height: 16px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--lc-3); }
+.lc-rail span.on { background: var(--lc-fill); } .lc-rail span.on i { box-shadow: inset 0 0 0 1.5px var(--lc-1); }
+.lc-win { position: relative; overflow: hidden; height: 100%; }
+.lc-track { display: flex; height: 100%; will-change: transform; }
+.lc-cell { flex: none; border-right: 1px solid var(--lc-line); }
+/* The end of the strip: the same dotted grid as a panel that is off. */
+.lcdc.lc-end {
+  flex: none; display: grid; place-items: center;
+  background-color: var(--plate-empty);
+  background-image: radial-gradient(circle, var(--plate-dots) 1px, transparent 1.2px);
+  background-size: 16px 16px; background-position: 8px 8px;
+}
+
+#preview { transform-origin: 0 0; }
+.glass.saver::after {
+  content: "disguise"; position: absolute; inset: 0; display: grid; place-items: center;
+  background: var(--b-black); color: var(--g700); font-size: 22px; font-weight: 500; letter-spacing: -0.02em;
+}
+
+.themebtn { background: none; cursor: pointer; }
+
+/* Host panel temperature modules: a heat aura whose size, colour, height and lean follow the reading */
+.lc-temp {
+  position: relative; overflow: hidden; isolation: isolate; border-radius: 4px;
+  --tile-bg: var(--g900); background: var(--tile-bg); /* BrandOS Gray 900, a step darker than the panel's other fills */
+  padding: 14px 16px; min-width: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 8px;
+}
+.lc-temp span { position: relative; white-space: nowrap; font-size: 15px; color: var(--g400); }
+.lc-temp b { position: relative; white-space: nowrap; font-size: 32px; font-weight: 400; letter-spacing: -0.01em; color: var(--g25); line-height: 1; }
+/* The aura glows beneath; a dotted grid (the BrandOS Dots: 2 px dots on a 4 px pitch) is laid over it in the tile's own
+   colour, so the heat shows only through the dots. An overlay rather than a mask, so it renders the same in every browser. */
+.lc-glow { position: absolute; inset: -20%; z-index: -2; pointer-events: none; filter: blur(11px) saturate(1.25) brightness(1.15); opacity: var(--power); }
+.lc-temp::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle at center, transparent 0 1.05px, var(--tile-bg) 1.75px) 0 0 / 4px 4px;
+}
+.lc-glow i {
+  position: absolute; left: calc(20% + var(--x) * 0.6 / 1); top: calc(20% + var(--y) * 0.6 / 1);
+  width: calc(var(--w) * 0.6); height: calc(var(--h) * 0.6); border-radius: 50%;
+  background: radial-gradient(closest-side, var(--c) 0%, var(--c) 18%, color-mix(in srgb, var(--c) 72%, transparent) 46%,
+              color-mix(in srgb, var(--c) 26%, transparent) 76%, transparent 100%);
+  opacity: var(--o); transform: translate(-50%, -50%) rotate(var(--r));
+  animation: lc-aura var(--t) ease-in-out infinite alternate; animation-delay: var(--d);
+}
+@keyframes lc-aura {
+  0%   { transform: translate(-50%, -50%) rotate(var(--r)) scale(1, 1); }
+  35%  { transform: translate(-46%, -54%) rotate(calc(var(--r) + 9deg)) scale(1.08, 0.94); }
+  70%  { transform: translate(-54%, -48%) rotate(calc(var(--r) - 7deg)) scale(0.95, 1.1); }
+  100% { transform: translate(-50%, -52%) rotate(calc(var(--r) + 4deg)) scale(1.05, 1.03); }
+}
+@media (prefers-reduced-motion: reduce) { .lc-glow i { animation: none; } }
+html.light .lc-temp { --tile-bg: var(--b-white); background: var(--tile-bg); box-shadow: inset 0 0 0 1px var(--g200); }
+html.light .lc-temp span { color: var(--g500); }
+html.light .lc-temp b { color: var(--g900); }
+html.light .lc-glow { opacity: calc(var(--power) * 0.75); }
+
+/* The screensaver canvas and LCD surfaces draw Inter with its default, proportional figures. */
+.saver-canvas, .lcdc { font-feature-settings: normal; font-variant-numeric: normal; }
+
+/* Host LCD tile: the state line under a reading that needs attention. Words in the panel's ink on a dark chip so they
+   read over the aura; the heat colour rides on the dot. */
+.lc-temp em.lc-tstate {
+  position: relative; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 2px; padding: 2px 8px 2px 6px; border-radius: 3px; background: var(--tile-bg);
+  font-style: normal; font-size: 13px; font-weight: 500; color: var(--lc-1); white-space: nowrap;
+}
+.lc-temp em.lc-tstate .sicon { width: 15px; height: 15px; }

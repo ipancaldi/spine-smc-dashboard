@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live panel screensaver — BrandOS simulation</title>
+  <link href="css/smc-v2.css" rel="stylesheet">
+  <link href="css/inter.css" rel="stylesheet">
+  <link href="css/prototype.css" rel="stylesheet">
+  <style>
+    body { display: block; }
+    main.saver-page { max-width: 1520px; margin: 0 auto; padding: 32px 48px 48px; }
+    .saver-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+    .saver-head h1 { margin: 0; }
+    .saver-head p { margin-top: 8px; font-size: 13px; color: var(--t-faint); max-width: 720px; line-height: 1.5; }
+    .saver-head .mark { height: 32px; color: var(--t-hi); }
+    #saverglass { aspect-ratio: 1424 / 280; background: #000; touch-action: auto; cursor: pointer; }
+    #saverglass .lcdbox { transform-origin: 0 0; }
+    .saver-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+    .saver-controls .grp { display: flex; align-items: center; gap: 8px; }
+    .saver-controls .lbl { font-size: 12px; font-weight: 500; color: var(--t-faint); margin-right: 4px; }
+    .seg { display: inline-flex; }
+    .seg .btn { border-radius: 0; margin-left: -1px; }
+    .seg .btn:first-child { border-radius: var(--radius) 0 0 var(--radius); margin-left: 0; }
+    .seg .btn:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+    .sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; flex: none; }
+    .sw.spectrum { background: conic-gradient(#6BFFDC, #8200E8, #FF6DF0, #FF8559, #6BFFDC); }
+    .readout { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--hair); }
+    .readout > div { padding: 16px 24px; border-left: 1px solid var(--hair); }
+    .readout > div:first-child { border-left: 0; }
+    .readout .k { font-size: 12px; color: var(--t-faint); }
+    .readout .v { margin-top: 4px; font-size: 22px; font-weight: 300; color: var(--t-hi); letter-spacing: -0.01em; }
+    .readout .v small { font-size: 12px; color: var(--t-unit); margin-left: 4px; font-weight: 400; }
+    .slabs { display: flex; gap: 6px; margin-top: 10px; }
+    .slabs i { flex: 1; height: 4px; border-radius: 2px; background: var(--meter-track); position: relative; overflow: hidden; }
+    .slabs i b { position: absolute; inset: 0 auto 0 0; background: var(--live-dot); }
+    .phase { display: inline-flex; align-items: center; gap: 8px; }
+    .notes { columns: 2 360px; column-gap: 48px; }
+    .notes p { break-inside: avoid; margin-bottom: 12px; font-size: 13px; line-height: 1.6; color: var(--t-2); }
+    .notes b { color: var(--t-hi); font-weight: 500; }
+    @media (max-width: 880px) { main.saver-page { padding: 20px 16px; } .readout { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+<main class="saver-page">
+  <div class="saver-head">
+    <div>
+      <h1>Live panel screensaver</h1>
+      <p>A browser simulation of the SMC's hyphal screensaver on the 1424 × 280 glass: colonies grow a net around the identity,
+         send runners to the disguise mark and fill it, then keep evolving. Colours are BrandOS. Touch the glass to wake it.</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a class="btn" href="index.html#display-live">Open the dashboard</a>
+      <button class="themebtn" id="themebtn" type="button" aria-label="Switch theme" title="Switch theme">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true"><circle cx="7.5" cy="7.5" r="6.4" stroke="currentColor" stroke-width="1.3"/><path d="M7.5 1.6 a5.9 5.9 0 0 1 0 11.8 Z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="pagestack">
+    <div class="card full">
+      <div class="card-head">
+        <span class="card-title">Live Panel (touch simulator)</span>
+        <span class="card-tag phase"><span class="ui-status ok" id="phase"><i class="status-dot"></i><b>Screensaver</b><span class="status-detail" id="phase-d">growing in</span></span></span>
+      </div>
+      <div class="card-body">
+        <div class="glass" id="saverglass"></div>
+        <div class="hitline" id="hint">Touch the glass to wake the panel.</div>
+      </div>
+      <div class="readout">
+        <div><div class="k">Running</div><div class="v" id="r-time">0<small>s</small></div></div>
+        <div><div class="k">Colonies</div><div class="v" id="r-col">0</div></div>
+        <div><div class="k">Live tips</div><div class="v" id="r-tips">0</div></div>
+        <div><div class="k">Mark formed</div><div class="v" id="r-mark">0<small>%</small></div><div class="slabs"><i><b id="s0"></b></i><i><b id="s1"></b></i><i><b id="s2"></b></i></div></div>
+        <div><div class="k">Net brightness</div><div class="v" id="r-dim">100<small>%</small></div></div>
+      </div>
+      <div class="card-actions">
+        <div class="saver-controls">
+          <div class="grp"><span class="lbl">Colour</span>
+            <span class="seg" id="palette">
+              <button class="btn sm sel" data-v="spectrum"><span class="sw spectrum"></span>BrandOS</button>
+              <button class="btn sm" data-v="green"><span class="sw" style="background:#6BFFDC"></span>Green</button>
+              <button class="btn sm" data-v="magenta"><span class="sw" style="background:#FF6DF0"></span>Magenta</button>
+              <button class="btn sm" data-v="purple"><span class="sw" style="background:#8200E8"></span>Purple</button>
+              <button class="btn sm" data-v="white"><span class="sw" style="background:#F2F4F7;box-shadow:inset 0 0 0 1px #98A2B3"></span>White</button>
+            </span></div>
+          <div class="grp"><span class="lbl">Speed</span>
+            <span class="seg" id="speed"><button class="btn sm sel" data-v="1">1×</button><button class="btn sm" data-v="4">4×</button><button class="btn sm" data-v="16">16×</button></span></div>
+          <div class="grp"><span class="lbl">Halo</span>
+            <span class="seg" id="glow"><button class="btn sm sel" data-v="1">On</button><button class="btn sm" data-v="0">Off</button></span></div>
+        </div>
+        <button class="btn" id="restart">New seed</button>
+      </div>
+    </div>
+
+    <div class="card full">
+      <div class="card-head"><span class="card-title">How it behaves</span><span class="card-tag">smc_display/smc_genetic.cpp</span></div>
+      <div class="card-body notes">
+        <p><b>Grow-in, 10 s.</b> 9–19 colonies germinate in bands across the strip, clear of the mark at x 1160. Explorer tips
+          wander with damped curvature, branch, and lay light that saturates as 1 − e<sup>−a/150</sup>, so crossings brighten.</p>
+        <p><b>The mark.</b> From about a quarter of the way in, each colony links to its nearest neighbour and sends runners to the
+          three slabs of the disguise logomark. Inside a slab a runner becomes fillers until that slab is 70 % lit.</p>
+        <p><b>The identity stays clear.</b> The address and link status sit at the left; the net keeps about 18 px from their ink,
+          wobbling, so the words never sit on light.</p>
+        <p><b>After the grow-in it keeps evolving.</b> The pace surges every 26 s and swells over 71 s. When fewer than 70 tips are
+          alive a spore lands on the emptiest open ground and starts a new colony, which links and runs to the mark in turn.</p>
+        <p><b>Light fades.</b> Outside the mark it halves every 100 s; the mark halves every 240 s and runners regrow it. The whole
+          net dims to half and back over 15 minutes, so a panel left on its screensaver all day doesn't burn in.</p>
+        <p><b>BrandOS colour.</b> Each colony takes one colour from its position along a random direction through Green, Purple,
+          Magenta and Orange. On the SMC the colours follow the rear LED (rainbow or one tint); single accents and white mirror that.</p>
+      </div>
+    </div>
+  </div>
+  <footer><a href="https://www.disguise.one">&copy; 2026 disguise</a></footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/temps.js"></script>
+<script src="js/lcd.js"></script>
+<script src="js/screensaver.js"></script>
+<script src="js/icons.js"></script>
+<script>
+(function () {
+  const $ = s => document.querySelector(s), html = document.documentElement, glass = $("#saverglass");
+  try { if (localStorage.getItem("smc_ui_theme") === "light") html.classList.add("light"); } catch (e) {}
+  $("#themebtn").onclick = () => { html.classList.toggle("light"); try { localStorage.setItem("smc_ui_theme", html.classList.contains("light") ? "light" : "dark"); } catch (e) {} };
+
+  let saver = null, awake = false, wakeT;
+  const state = { palette: "spectrum", speed: 1, glow: true };
+
+  function sleep() {
+    awake = false; clearTimeout(wakeT);
+    saver = Screensaver.mount(glass, Object.assign({}, state, {
+      identity: DATA.identity.ip, status: [["BMC", "lost", "bad"], ["d3", "host unknown", "off"]],
+      onWake: wake, onFrame: readout,
+    }));
+    $("#phase").className = "ui-status ok"; $("#hint").textContent = "Touch the glass to wake the panel.";
+  }
+
+  // Touch wakes the panel to its live strip; untouched, the screensaver returns.
+  function wake() {
+    if (awake) return; awake = true; saver.stop(); saver = null;
+    glass.innerHTML = `<div class="lcdbox" style="width:${LCD.GLASS_W}px;height:${LCD.H}px">${LCD.strip(DATA.panels)}</div>`;
+    const fit = () => { const b = glass.firstElementChild; if (b) b.style.transform = `scale(${glass.clientWidth / LCD.GLASS_W})`; };
+    fit(); new ResizeObserver(fit).observe(glass);
+    $("#phase").className = "ui-status off"; $("#phase-d").textContent = "awake — back in 15 s";
+    $("#hint").textContent = "The panel is awake. With no touch it returns to the screensaver.";
+    let n = 15; wakeT = setInterval(() => { n--; $("#phase-d").textContent = `awake — back in ${n} s`; if (n <= 0) { clearInterval(wakeT); glass.innerHTML = ""; sleep(); } }, 1000);
+    glass.onclick = () => { n = 15; };
+  }
+
+  function readout(sim) {
+    const t = sim.seconds;
+    $("#r-time").innerHTML = (t < 120 ? Math.floor(t) + "<small>s</small>" : Math.floor(t / 60) + "<small>min</small>");
+    $("#r-col").textContent = sim.colonies; $("#r-tips").textContent = sim.tips;
+    const cov = sim.coverage, goal = 0.7;
+    const formed = Math.min(100, Math.round(cov.reduce((a, b) => a + Math.min(1, b / goal), 0) / 3 * 100));
+    $("#r-mark").innerHTML = formed + "<small>%</small>";
+    cov.forEach((c, i) => $("#s" + i).style.width = Math.min(100, c / goal * 100) + "%");
+    $("#r-dim").innerHTML = Math.round(sim.dim() * 100) + "<small>%</small>";
+    $("#phase-d").textContent = t < 10 ? "growing in" : "evolving";
+  }
+
+  function seg(id, key, parse) {
+    $(id).addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      $(id).querySelectorAll("button").forEach(x => x.classList.toggle("sel", x === b));
+      state[key] = parse(b.dataset.v);
+      if (saver) saver.set(key, state[key]);
+    });
+  }
+  seg("#palette", "palette", v => v); seg("#speed", "speed", Number); seg("#glow", "glow", v => v === "1");
+  $("#restart").onclick = () => { if (awake) { clearInterval(wakeT); glass.innerHTML = ""; sleep(); } else saver.restart(); };
+
+  document.querySelectorAll(".card-title").forEach(t => t.insertAdjacentHTML("afterbegin", ICONS.forTitle(t.textContent.trim())));
+  sleep();
+})();
+</script>
+</body>
+</html>
