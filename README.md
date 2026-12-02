@@ -6,7 +6,7 @@ No build step, no dependencies, mock data only. Open `index.html` through any st
 ## Run it
 
 ```sh
-cd prototype
+cd spine-smc-dashboard          # the repo root, where index.html lives
 python3 -m http.server 8000     # then open http://localhost:8000
 ```
 
